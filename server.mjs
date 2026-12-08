@@ -1,7 +1,10 @@
 // 캐러셀 색지공방 - 내 컴퓨터에서만 열리는 웹. 추가 패키지 없음.
 import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';import os from 'node:os';import crypto from 'node:crypto';import{spawn}from'node:child_process';import{fileURLToPath}from'node:url';
-const here=path.dirname(fileURLToPath(import.meta.url)),home=os.homedir(),data=path.join(home,'CarouselStudio'),imgs=path.join(data,'images'),tools=path.join(data,'tools'),empty=path.join(data,'work'),gen=path.join(home,'.codex','generated_images'),PORT=Number(process.env.PORT)||4317,token=crypto.randomBytes(24).toString('hex'),win=process.platform==='win32',url=`http://localhost:${PORT}`;
+const here=path.dirname(fileURLToPath(import.meta.url)),home=os.homedir(),data=path.join(home,'CarouselStudio'),imgs=path.join(data,'images'),tools=path.join(data,'tools'),empty=path.join(data,'work'),gen=path.join(home,'.codex','generated_images'),PORT=Number(process.env.PORT)||4317,win=process.platform==='win32',url=`http://localhost:${PORT}`;
 for(const d of[data,imgs,tools,empty])await fs.mkdir(d,{recursive:true});
+// 다시 켜도 열려 있던 화면이 그대로 이어지도록 이 컴퓨터에만 보관
+const tf=path.join(data,'session.key');let token=(await fs.readFile(tf,'utf8').catch(()=>'')).trim();if(!/^[0-9a-f]{48}$/.test(token)){token=crypto.randomBytes(24).toString('hex');await fs.writeFile(tf,token,{mode:0o600})}
+const logf=path.join(data,'log.txt'),log=m=>{const t=new Date().toLocaleString('ko-KR')+' '+m;console.error(t);fs.appendFile(logf,t+'\n').catch(()=>0)};process.on('uncaughtException',e=>log('오류: '+(e.stack||e)));process.on('unhandledRejection',e=>log('오류: '+(e?.stack||e)));
 // 구독으로만 쓰도록 API 키 환경변수는 넘기지 않음
 const env={...process.env};for(const k of['ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','OPENAI_API_KEY','CODEX_API_KEY','CODEX_HOME'])delete env[k];
 const pk=Object.keys(env).find(k=>k.toUpperCase()==='PATH')||'PATH';env[pk]=[env[pk],path.join(tools,'node_modules','.bin'),...(win?[]:['/opt/homebrew/bin','/usr/local/bin',path.join(home,'.local/bin')])].join(path.delimiter);
@@ -9,13 +12,13 @@ const dbf=path.join(data,'db.json');let db;try{db=JSON.parse(await fs.readFile(d
 for(const c of['trends','carousels','accounts','refs'])db[c]??={};
 db.trends={...JSON.parse(await fs.readFile(path.join(here,'seed.json'),'utf8')),...db.trends};
 let saving=Promise.resolve();const save=()=>saving=saving.catch(()=>0).then(async()=>{await fs.writeFile(dbf+'.tmp',JSON.stringify(db));await fs.rename(dbf+'.tmp',dbf)});
-const run=(cmd,{cwd=empty,input,timeout=60000,show=false,res}={})=>new Promise(ok=>{let out='',err='',done=false;const p=spawn(cmd,{shell:true,cwd,env,windowsHide:!show,detached:!win&&!show,stdio:show?'inherit':'pipe'});
+const run=(cmd,{cwd=empty,input,timeout=60000,show=false,res}={})=>new Promise(ok=>{let out='',err='',done=false,p;try{p=spawn(cmd,{shell:true,cwd,env,windowsHide:!show,detached:!win&&!show,stdio:show?'inherit':'pipe'})}catch(e){log('실행 실패: '+cmd+' '+e.message);ok({code:127,stdout:'',stderr:e.message,signal:null,truncated:false});return}
   const kill=()=>{if(done)return;try{win?spawn('taskkill',['/pid',String(p.pid),'/T','/F']):show?p.kill():process.kill(-p.pid)}catch{}},t=setTimeout(kill,Math.min(timeout,900000));res?.on('close',()=>{if(!res.writableEnded)kill()});
   const end=code=>{if(done)return;done=true;clearTimeout(t);ok({code,stdout:out,stderr:err,signal:null,truncated:false})};p.on('error',e=>{err+=e.message;end(127)});p.on('close',c=>end(c??1));
   if(!show){p.stdout.setEncoding('utf8').on('data',d=>out+=d);p.stderr.setEncoding('utf8').on('data',d=>err+=d);p.stdin.on('error',()=>0);p.stdin.end(input||'','utf8')}});
 // 화면에서 부를 수 있는 명령은 이것뿐
 const CMDS={'codex login status':{},'codex login':{show:true},'codex exec --json --skip-git-repo-check -s read-only -':{},'claude auth status':{},'claude auth login':{show:true},'npm install @openai/codex@latest':{cwd:tools},'npm install @anthropic-ai/claude-code@latest':{cwd:tools},'npm install @ffmpeg-installer/ffmpeg':{cwd:tools},'curl -sS -f --max-time 40 -K -':{cwd:data},'curl -sS --max-time 280 -K -':{cwd:data}};
-const inside=(p,d)=>{const r=path.relative(d,path.resolve(p));return r===''||!r.startsWith('..')&&!path.isAbsolute(r)},safe=(p,read)=>{if(inside(p,data)||read&&inside(p,gen))return path.resolve(p);throw Error('EPERM: 허용되지 않은 위치')};
+const inside=(p,d)=>{const r=path.relative(d,path.resolve(p));if(path.resolve(p)===tf||path.resolve(p)===igf)return false;return r===''||!r.startsWith('..')&&!path.isAbsolute(r)},safe=(p,read)=>{if(inside(p,data)||read&&inside(p,gen))return path.resolve(p);throw Error('EPERM: 허용되지 않은 위치')};
 // ---- 인스타그램 공식 API: 릴스 업로드와 대기열 ----
 const G=process.env.GRAPH_BASE||'https://graph.facebook.com/v26.0',RU=process.env.RUPLOAD_BASE||'https://rupload.facebook.com/ig-api-upload/v26.0',igf=path.join(data,'instagram.json'),qf=path.join(data,'queue.json'),vids=path.join(data,'videos');await fs.mkdir(vids,{recursive:true});
 const readJ=async(f,d)=>{try{return JSON.parse(await fs.readFile(f,'utf8'))}catch(e){if(e.code==='ENOENT')return d;throw e}};let ig=await readJ(igf,[]),queue=await readJ(qf,[]);
@@ -31,7 +34,16 @@ const post=async x=>{const a=ig.find(y=>y.id===x.ig);if(!a)throw Error('연결�
   if(x.cancel)throw Error('취소했어요.');x.status='게시 중';await saveQ();const p=await graph(`/${a.id}/media_publish`,a.token,{creation_id:c.id});x.media=p.id;try{x.link=(await graph(`/${p.id}?fields=permalink`,a.token)).permalink}catch{}};
 let working=false;const work=async()=>{if(working)return;working=true;try{for(;;){const x=queue.find(y=>y.status==='대기'&&y.at<=Date.now());if(!x)break;x.status='준비 중';await saveQ();try{await post(x);x.status='완료';x.done=Date.now();for(const e of['.src','.mp4'])await fs.rm(path.join(vids,x.id+e),{force:true})}catch(e){x.why=e.message;x.status=x.status==='게시 중'?'확인 필요':'실패'}await saveQ()}}finally{working=false}};setInterval(()=>work().catch(e=>console.error(e.message)),process.env.GRAPH_BASE?300:15000);
 const pub=()=>({accounts:ig.map(({id,username})=>({id,username})),queue:queue.map(({id,deck,name,at,status,why,link,ig:i})=>({id,deck,name,at,status,why,link,user:ig.find(y=>y.id===i)?.username}))});
+// ---- 업데이트 ----
+const REPO='owayeolcompany-dotcom/carousel-studio',UF=['index.html','server.mjs','seed.json'],dl=async u=>{const x=await fetch(u,{signal:AbortSignal.timeout(20000),cache:'no-store',headers:{'User-Agent':'CarouselStudio'}});if(!x.ok)throw Error('깃허브에서 받지 못했어요. ('+x.status+')');return Buffer.from(await x.arrayBuffer())};
+const mine=()=>readJ(path.join(here,'version.json'),{version:0}),ubase=async()=>{if(process.env.UPDATE_BASE)return process.env.UPDATE_BASE;try{const c=JSON.parse(await dl(`https://api.github.com/repos/${REPO}/commits/main`)).sha;if(/^[0-9a-f]{40}$/.test(c))return`https://raw.githubusercontent.com/${REPO}/${c}/`}catch{}return`https://raw.githubusercontent.com/${REPO}/main/`};
+const restart=()=>{server.close();server.closeAllConnections?.();setTimeout(()=>{const c=spawn(process.execPath,[path.join(here,'server.mjs')],{cwd:here,env:{...process.env,NO_OPEN:'1'},stdio:'inherit'});c.on('close',x=>process.exit(x??0))},500)};
 const ops={
+  async verCheck(){const m=await mine(),v=JSON.parse(await dl(await ubase()+'version.json'));return{now:m.version,latest:v.version,notes:v.notes||[]}},
+  async verMine(){const m=await mine();return{now:m.version,notes:m.notes||[]}},
+  async verGo(){if(working)throw Error('인스타에 올리는 중이에요. 끝난 뒤에 업데이트해 주세요.');const b=await ubase(),v=JSON.parse(await dl(b+'version.json')),m=await mine();if(v.version<=m.version)return{now:m.version,done:false};const got=[];for(const f of UF){const x=await dl(b+f);if(crypto.createHash('sha256').update(x).digest('hex')!==v.files[f])throw Error('받은 파일이 완전하지 않아요. 잠시 뒤 다시 해주세요.');got.push([f,x])}
+    for(const[f,x]of got)await fs.writeFile(path.join(here,f+'.new'),x);for(const[f]of got){await fs.copyFile(path.join(here,f),path.join(here,f+'.old')).catch(()=>0);await fs.rename(path.join(here,f+'.new'),path.join(here,f))}await fs.writeFile(path.join(here,'version.json'),JSON.stringify(v,null,1));log('버전 '+v.version+'(으)로 업데이트');setTimeout(restart,400);return{now:v.version,done:true}},
+  async logText(){return(await fs.readFile(logf,'utf8').catch(()=>'')).slice(-3000)},
   igState:pub,
   async igConnect({app,secret,token:t}){if(!/^\d{5,}$/.test(app)||!/^[0-9a-f]{20,}$/i.test(secret)||!t)throw Error('앱 ID, 앱 시크릿, 토큰을 모두 확인해 주세요.');const l=await graph('/oauth/access_token?'+new URLSearchParams({grant_type:'fb_exchange_token',client_id:app,client_secret:secret,fb_exchange_token:t})),a=await graph('/me/accounts?limit=100&fields=name,access_token,instagram_business_account{id,username}',l.access_token),n=(a.data||[]).filter(x=>x.instagram_business_account).map(x=>({id:x.instagram_business_account.id,username:x.instagram_business_account.username,token:x.access_token}));if(!n.length)throw Error('페이스북 페이지와 연결된 인스타 비즈니스 계정을 찾지 못했어요.');ig=[...ig.filter(x=>!n.some(y=>y.id===x.id)),...n];await fs.writeFile(igf,JSON.stringify(ig),{mode:0o600});await ffmpeg();return pub()},
   async igOff(){ig=[];await fs.rm(igf,{force:true});for(const x of queue)if(x.status==='대기')x.status='취소';await saveQ();return pub()},
@@ -43,15 +55,15 @@ const ops={
     if(!end||end.is_error){const t=`${end?.result||''} ${r.stderr}`;throw Error(/login|auth|api key/i.test(t)?'Claude 로그인이 필요해요. 계정 메뉴에서 Claude를 연결해 주세요.':/limit/i.test(t)?'Claude 구독 사용 한도에 도달했어요. 나중에 다시 해보세요.':!end&&(r.code===127||/not found|not recognized/i.test(t))?'Claude가 설치되지 않았어요. 계정 메뉴에서 설치해 주세요.':'Claude 답변을 받지 못했어요. '+t.trim().slice(0,160))}
     const urls=[...new Set(ev.filter(e=>e.type==='user').flatMap(e=>JSON.stringify(e.message?.content||'').match(/https:\/\/[^\s"'\\<>)\]]+/g)||[]))];return{text:end.result,urls}},
   async read({path:p}){return(await fs.readFile(safe(p,true))).toString('base64')},
-  async write({path:p,text}){p=safe(p);if([dbf,igf,qf].includes(p))throw Error('EPERM');await fs.writeFile(p,text,{mode:0o600})},
-  async rm({path:p}){p=safe(p);if(path.dirname(p)!==data||[dbf,igf,qf].includes(p))throw Error('EPERM');await fs.rm(p,{force:true})},
+  async write({path:p,text}){p=safe(p);if([dbf,igf,qf,tf].includes(p))throw Error('EPERM');await fs.writeFile(p,text,{mode:0o600})},
+  async rm({path:p}){p=safe(p);if(path.dirname(p)!==data||[dbf,igf,qf,tf].includes(p))throw Error('EPERM');await fs.rm(p,{force:true})},
   async readdir({path:p}){const d=safe(p,true),l=await Promise.all((await fs.readdir(d,{withFileTypes:true})).map(async e=>({name:e.name,isFile:e.isFile(),isDirectory:e.isDirectory(),t:(await fs.stat(path.join(d,e.name))).mtimeMs})));return l.sort((a,b)=>a.t-b.t)},
   dbAll:()=>db,
   async dbSet({c,id,doc}){if(!['trends','carousels','accounts','refs'].includes(c)||!/^[\w-]{1,64}$/.test(id))throw Error('EINVAL');doc?db[c][id]=doc:delete db[c][id];await save()},
   async upload({b64}){const id=crypto.randomBytes(16).toString('hex');await fs.writeFile(path.join(imgs,id),Buffer.from(b64,'base64'));return{id,url:'/_blob/'+id}}
 };
 // 기존 화면이 쓰는 기능을 이 서버로 연결
-const shim=()=>{const T='__TOKEN__',api=async(op,b={},signal)=>{const r=await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify(b),signal}),j=await r.json();if(j.error)throw Object.assign(Error(j.error),{px:op==='claude'?j.error:undefined});return j.v};
+const shim=()=>{const T='__TOKEN__',api=async(op,b={},signal)=>{const r=await fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Token':T},body:JSON.stringify(b),signal}).catch(e=>{if(e.name==='AbortError')throw e;throw Object.assign(Error('프로그램이 꺼져 있어요. 시작 파일을 다시 더블클릭해 주세요.'),{px:'프로그램이 꺼져 있어요. 시작 파일을 다시 더블클릭해 주세요.'})}),j=await r.json();if(j.error)throw Object.assign(Error(j.error),{px:op==='claude'?j.error:undefined});return j.v};
   const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),pick=t=>{const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw{px:'Claude 답변 형식이 맞지 않아요. 다시 눌러주세요.'};return JSON.parse(m[0])};
   const norm=u=>{try{const x=new URL(u);x.searchParams.delete('utm_source');return x.host.replace(/^(www|m)\./,'')+decodeURI(x.pathname).replace(/\/$/,'')+x.search}catch{return''}};
   const sample=async(prompt,o={})=>api('claude',{prompt},o.signal);sample.web=true;sample.limits=async()=>({images:true});const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(b)});sample.json=async(prompt,o={})=>{const r=await api('claude',{prompt,web:!!o.web,images:await Promise.all((o.images||[]).map(b64))},o.signal),v=pick(r.text);if(o.web)v.urls=new Set(r.urls.map(norm));return v};
@@ -64,6 +76,7 @@ const shim=()=>{const T='__TOKEN__',api=async(op,b={},signal)=>{const r=await fe
 const server=http.createServer(async(req,res)=>{const send=(c,t,b,h={})=>{res.writeHead(c,{'Content-Type':t,'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Cache-Control':'no-store',...h});res.end(b)};
   try{if(![`localhost:${PORT}`,`127.0.0.1:${PORT}`].includes(req.headers.host))return send(403,'text/plain','no');
     const u=new URL(req.url,url).pathname;
+    if(req.method==='GET'&&u==='/ping')return send(200,'text/plain',String(process.pid));
     if(req.method==='GET'&&u==='/'){const h=await fs.readFile(path.join(here,'index.html'),'utf8');return send(200,'text/html; charset=utf-8',h.replace('<style>',()=>`<script>(${shim.toString().replace('__TOKEN__',token)})()</script>\n<style>`))}
     if(req.method==='GET'&&/^\/_blob\/[0-9a-f]{32}$/.test(u))return send(200,'image/jpeg',await fs.readFile(path.join(imgs,u.slice(7))),{'Cache-Control':'max-age=31536000'});
     const op=req.method==='POST'&&u.startsWith('/api/')&&Object.hasOwn(ops,u.slice(5))&&ops[u.slice(5)];if(!op)return send(404,'text/plain','없는 주소');
@@ -72,8 +85,8 @@ const server=http.createServer(async(req,res)=>{const send=(c,t,b,h={})=>{res.wr
     const v=await op(JSON.parse(Buffer.concat(parts).toString()||'{}'),res);if(!res.destroyed)send(200,'application/json',JSON.stringify({v:v??null}))}
   catch(e){if(!res.headersSent&&!res.destroyed)send(200,'application/json',JSON.stringify({error:e.message}))}});
 server.requestTimeout=0;
-// 주소창 없는 전용 창으로 열기 (크롬 → 엣지 → 기본 브라우저 순서)
-const open=async()=>{if(process.env.NO_OPEN)return;const e=process.env,list=win?[['Google','Chrome','Application','chrome.exe'],['Microsoft','Edge','Application','msedge.exe']].flatMap(p=>[e.ProgramFiles,e['ProgramFiles(x86)'],e.LOCALAPPDATA].filter(Boolean).map(r=>path.join(r,...p))):process.platform==='darwin'?['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']:[];
+// 주소창 없는 전용 창으로 열기 (윈도우는 엣지 → 크롬, 맥은 크롬 → 엣지, 없으면 기본 브라우저)
+const open=async()=>{if(process.env.NO_OPEN)return;const e=process.env,list=win?[['Microsoft','Edge','Application','msedge.exe'],['Google','Chrome','Application','chrome.exe']].flatMap(p=>[e.ProgramFiles,e['ProgramFiles(x86)'],e.LOCALAPPDATA].filter(Boolean).map(r=>path.join(r,...p))):process.platform==='darwin'?['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']:[];
   for(const f of list)try{await fs.access(f);const p=spawn(f,['--app='+url,'--window-size=1280,900'],{detached:true,stdio:'ignore'});if(await new Promise(ok=>{p.once('spawn',()=>ok(true));p.once('error',()=>ok(false))})){p.unref();return}}catch{}
   spawn(win?`start "" "${url}"`:process.platform==='darwin'?`open "${url}"`:`xdg-open "${url}"`,{shell:true,stdio:'ignore'}).on('error',()=>0)};
 server.on('error',e=>{if(e.code==='EADDRINUSE'){console.log('이미 실행 중이라 브라우저만 엽니다.');open()}else console.error(e.message)});

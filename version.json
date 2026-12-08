@@ -1,8 +1,20 @@
 {
- "version": 2,
+ "version": 3,
  "files": {
-  "index.html": "43c6724dace84075910d2e3f28d27e040b073add0ad84782a56b493fdcb9fdbd",
-  "server.mjs": "fdb290af57f8df77db3127395833d3f93250774200f5d627b1997ec978fde6f4",
+  "index.html": "c70ec0b01da62c61ead16793747f9582729d6b10c61c82e1461587dce704f20a",
+  "server.mjs": "d03b2bdca1dc0ca79aa9c693867f9443a72ea17b4341cca225961c7add71dfba",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
- }
+ },
+ "notes": [
+  {
+   "v": 3,
+   "date": "2026-12-08",
+   "text": [
+    "업데이트 화면 추가",
+    "프로그램이 꺼지면 화면에 바로 표시",
+    "전용 창으로 열기",
+    "Claude와 Codex 연결 오류 안내 수정"
+   ]
+  }
+ ]
 }

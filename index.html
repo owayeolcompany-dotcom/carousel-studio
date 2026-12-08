@@ -47,9 +47,10 @@ main{padding:28px clamp(16px,3vw,40px) 110px;max-width:1280px;width:100%}
 #msg button{background:var(--sun);color:#15162b;border:0}
 @media(max-width:860px){#app{display:block}#nav{flex-direction:row;padding:8px max(10px,2vw);gap:2px;position:sticky;top:0;z-index:5}#nav b,#nav small{display:none}#nav button{flex:1 1 auto;text-align:center;padding:8px 2px;white-space:nowrap}main{padding-top:20px}}
 </style>
+<div id="off" role="alert" hidden style="background:#b3261e;color:#fff;padding:14px 18px;font-weight:700;position:sticky;top:0;z-index:20">프로그램이 꺼졌어요. 시작-Windows(맥은 시작-Mac)를 다시 더블클릭하면 이 화면이 자동으로 이어져요.</div>
 <div id="app">
 <nav id="nav" aria-label="메뉴"><b>캐러셀<br>색지공방</b>
-<button data-go="find" aria-current="page">소재 찾기</button><button data-go="make">만들기</button><button data-go="box">보관함</button><button data-go="refs">참고함</button><button data-go="acct">계정</button>
+<button data-go="find" aria-current="page">소재 찾기</button><button data-go="make">만들기</button><button data-go="box">보관함</button><button data-go="refs">참고함</button><button data-go="acct">계정</button><button data-go="upd" id="updnav" hidden>업데이트</button>
 <button id="install" hidden>앱으로 설치</button><small><span id="ai"></span><br><span id="state" role="status">연결하는 중</span></small></nav>
 <main>
 <style>
@@ -140,6 +141,7 @@ main{padding:28px clamp(16px,3vw,40px) 110px;max-width:1280px;width:100%}
 <form id="rff" class="stackv"><label>채널이나 게시물 링크 (여러 개면 한 줄에 하나씩)<textarea id="rfu" rows="3" placeholder="https://www.instagram.com/채널이름&#10;https://www.youtube.com/@채널이름"></textarea></label><label>어떤 채널인가요? (적으면 더 정확해요)<input id="rfn" placeholder="예: 직장인 공감툰, 마지막 반전이 웃김"></label><div class="row"><button type="button" id="rfp">캡처도 넣기</button><span class="mute">캡처를 Ctrl+V로 붙여넣어도 돼요.</span><input type="file" id="rffile" accept="image/*" hidden></div><img id="rfprev" alt="넣을 캡처" hidden><div><button class="go" id="rfgo">참고함에 넣기</button></div></form>
 <h2 id="rfcnt"></h2>
 <div class="refs" id="rfl"></div></section>
+<section id="upd" class="stackv" hidden><h1>업데이트</h1><p id="upv" style="font-size:20px;font-weight:700">버전을 확인하는 중</p><div class="row"><button class="go" id="upc">새 버전 확인</button><button class="sun" id="upg" hidden>지금 업데이트</button></div><p class="mute">만든 게시물과 연결 정보는 그대로 남아요. 프로그램을 켤 때도 자동으로 확인해요.</p><div id="upn" class="stackv"></div><details><summary style="cursor:pointer;min-height:44px;padding:10px 0">문제가 생겼나요?</summary><p>아래 기록을 복사해서 Claude 채팅에 붙여넣어 주세요.</p><textarea id="uplog" rows="8" readonly aria-label="오류 기록"></textarea><p><button id="upcopy">기록 복사</button></p></details></section>
 <section id="acct" class="stackv" hidden><div class="row"><h1 class="grow">계정</h1><button class="go" id="newac">계정 추가</button></div><p class="mute">계정마다 주제와 말투를 적어두면 AI가 거기에 맞춰 써요. 인스타 비밀번호는 필요 없어요.</p><div id="acs" class="stackv"></div>
 <h2 style="margin-top:20px" id="igh">인스타 업로드 연결</h2><p id="igs">인스타 자동 업로드는 PC용 프로그램(CarouselStudio)에서만 돼요.</p>
 <div id="igin" class="stackv" hidden><ol style="margin:0;padding-left:22px"><li>인스타를 비즈니스나 크리에이터 계정으로 바꾸고, 페이스북 페이지에 연결하세요.</li><li><a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">메타 개발자 사이트</a>에서 앱을 만들고 인스타그램 API(Facebook 로그인)를 추가하세요.</li><li><a href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener">그래프 API 탐색기</a>에서 내 앱을 고르고 권한 instagram_basic, instagram_content_publish, pages_show_list, pages_read_engagement를 넣어 토큰을 만드세요.</li><li>앱 설정 → 기본 설정의 앱 ID와 앱 시크릿, 방금 만든 토큰을 아래에 붙여넣으세요.</li></ol><p class="mute">앱 시크릿과 처음 토큰은 저장하지 않아요. 게시용 연결 정보만 이 컴퓨터에 저장돼요. 인스타 비밀번호는 쓰지 않아요.</p><form id="igf" class="stackv"><label>앱 ID<input id="iga" inputmode="numeric" autocomplete="off"></label><label>앱 시크릿<input id="igk" type="password" autocomplete="off"></label><label>토큰<input id="igt" type="password" autocomplete="off"></label><div><button class="go" id="iggo">인스타 연결하기</button></div></form></div><div><button id="igoff" hidden>인스타 연결 끊기</button></div>
@@ -211,7 +213,7 @@ const rline=(x,i)=>`${i+1}. ${[rname(x),x.category&&'카테고리: '+x.category,
 const pool=()=>{const l=[...used()].sort(()=>Math.random()-.5),o=[];let n=0;for(const x of l){n+=rline(x,0).length;if(n>24000)break;o.push(x)}return o};
 let px='',set={pm:'codex',only:''},cx=false,home='',filling=false,db=null,sample=null,dl=null,assets=null,desk=null,trends=[],ideas=[],decks=[],accts=[],refs=[],picked=new Map(),cat='전체',stat='전체',deck=clone(EX.webtoon),cur=0,busy=null,old=null,mt;
 const say=(t,act,fn)=>{const m=$('msg'),b=m.lastChild;m.firstChild.textContent=t;b.hidden=!act;b.textContent=act||'';b.onclick=()=>{m.hidden=true;fn()};m.hidden=false;clearTimeout(mt);mt=setTimeout(()=>m.hidden=true,act?8000:4500)};
-const go=v=>{for(const s of ['find','make','box','refs','acct'])$(s).hidden=s!==v;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='make')showDeck();if(v==='box')showLib();if(v==='refs')showRefs();if(v==='acct')showAc();scrollTo(0,0)};
+const go=v=>{for(const s of ['find','make','box','refs','acct','upd'])$(s).hidden=s!==v;document.querySelectorAll('[data-go]').forEach(b=>b.dataset.go===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));if(v==='make')showDeck();if(v==='box')showLib();if(v==='refs')showRefs();if(v==='acct')showAc();scrollTo(0,0)};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
 
 /* 저장: 문서별로 한 번에 하나씩 */
@@ -392,7 +394,7 @@ $('pxf').onsubmit=async e=>{e.preventDefault();const k=$('pxk').value.trim();if(
 $('pm').onchange=e=>{set.pm=e.target.value;saveSet();pxShow()};
 $('only').onchange=e=>{set.only=e.target.value;saveSet()};
 const use0=async()=>{while(!desk?.fs)await new Promise(r=>setTimeout(r,100))};
-const cxRun=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{if(!home)await pxBoot();await fn()}catch(x){say('실행하지 못했어요. 컴퓨터 사용 권한을 허용했는지 확인해 주세요.')}b.disabled=false;b.textContent=o;pxShow()};
+const cxRun=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{if(!home)await pxBoot();await fn()}catch(x){say(L()?'실행하지 못했어요. '+(x?.message||''):'실행하지 못했어요. 컴퓨터 사용 권한을 허용했는지 확인해 주세요.')}b.disabled=false;b.textContent=o;pxShow()};
 const cxSay=async()=>say({ok:'Codex를 연결했어요.',none:'Codex가 없어요. 먼저 Codex 설치를 눌러주세요.',key:'Codex가 API 키로 로그인돼 있어 요금이 나갈 수 있어요. ChatGPT로 로그인을 눌러주세요.',login:'아직 로그인 전이에요. ChatGPT로 로그인을 눌러주세요.'}[await cxCheck()]);
 const L=()=>window.LOCAL,clChk=async()=>{const r=await desk.childProcess.exec('claude auth status',{timeout:30000}),o=cxOut(r),ok=r.code===0&&!/"loggedIn":\s*false/.test(o);$('cls').textContent=ok?'연결됐어요. Claude 구독으로 글을 써요.':cxNone(r)?'Claude가 없어요. 설치를 먼저 눌러주세요.':'로그인이 필요해요. Claude로 로그인을 눌러주세요.';return ok};
 $('clchk').onclick=e=>cxRun(e.target,'확인 중',clChk);$('cllog').onclick=e=>cxRun(e.target,'로그인 창을 확인하세요',async()=>{await desk.childProcess.exec('claude auth login',{timeout:300000});await clChk()});
@@ -491,6 +493,13 @@ const STAR='실제 연예인을 다루는 게시물이야. 공식 발표나 신�
 $('star').onclick=()=>{$('starbox').hidden=!$('starbox').hidden;$('starfl').hidden=web();};
 $('starhot').onclick=e=>{if(web()){hunt(e.target,'star');return}const l=trends.filter(t=>t.cat==='연예인');cat='연예인';only={ids:new Set(l.map(t=>t.id)),t:`요즘 화제인 연예인 (${(l[0]?.checked||'').slice(5).replace('-','/')} 기준)`};showWall();$('hs').hidden=false;$('hs').textContent='마음에 드는 카드를 누르면 바로 만들어져요.';$('hs').scrollIntoView({block:'start',behavior:'smooth'})};
 $('starf').onsubmit=e=>{e.preventDefault();const n=$('starq').value.trim(),f=$('starfx').value.trim();if(!n){say('연예인 이름을 적어주세요.');return}if(web()||!f){hunt($('starone'),'star',n);return}build([{id:'x',title:n,cat:'연예인',facts:f.slice(0,4000)}])};
+
+/* 업데이트 (PC용 프로그램) */
+if(window.insta){$('updnav').hidden=false;let pid='',miss=0;const notes=l=>$('upn').innerHTML=(l||[]).map(n=>`<div><b>버전 ${esc(n.v)}</b> <span class="mute">${esc(n.date)}</span><ul style="margin:4px 0 0;padding-left:22px">${(n.text||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+  const check=async()=>{$('upc').disabled=true;try{const v=await insta('verCheck'),nw=v.latest>v.now;$('upv').textContent=nw?`새 버전 ${v.latest}이 나왔어요. 지금은 버전 ${v.now}이에요.`:`버전 ${v.now}, 최신이에요.`;$('upg').hidden=!nw;$('updnav').textContent=nw?'업데이트 ●':'업데이트';notes(v.notes)}catch(x){const m=await insta('verMine').catch(()=>null);$('upv').textContent=m?`지금은 버전 ${m.now}이에요. 새 버전은 확인하지 못했어요.`:x.message;if(m)notes(m.notes)}$('upc').disabled=false;$('uplog').value=await insta('logText').catch(()=>'')||'기록된 오류가 없어요.'};
+  $('upc').onclick=check;$('upcopy').onclick=()=>navigator.clipboard.writeText($('uplog').value).then(()=>say('복사했어요.'),()=>$('uplog').select());
+  $('upg').onclick=async()=>{if(busy||filling||autoCtl){say('만드는 중이에요. 끝난 뒤에 업데이트해 주세요.');return}const b=$('upg');b.disabled=true;b.textContent='업데이트 중';try{await insta('verGo');$('upv').textContent='새 버전으로 바꾸고 있어요. 곧 화면이 새로 열려요.'}catch(x){say(x.message);b.disabled=false;b.textContent='지금 업데이트'}};
+  setInterval(async()=>{try{const r=await fetch('/ping',{cache:'no-store'}),n=await r.text();if(!r.ok)throw 0;if(pid&&n!==pid){location.reload();return}pid=n;miss=0;$('off').hidden=true}catch(e){if(++miss>1)$('off').hidden=false}},3000);setTimeout(check,1500)}
 
 /* 연결 */
 showStyles();lens();showWall();
