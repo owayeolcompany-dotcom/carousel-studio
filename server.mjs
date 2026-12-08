@@ -72,6 +72,9 @@ const server=http.createServer(async(req,res)=>{const send=(c,t,b,h={})=>{res.wr
     const v=await op(JSON.parse(Buffer.concat(parts).toString()||'{}'),res);if(!res.destroyed)send(200,'application/json',JSON.stringify({v:v??null}))}
   catch(e){if(!res.headersSent&&!res.destroyed)send(200,'application/json',JSON.stringify({error:e.message}))}});
 server.requestTimeout=0;
-const open=()=>{if(!process.env.NO_OPEN)spawn(win?`start "" "${url}"`:process.platform==='darwin'?`open "${url}"`:`xdg-open "${url}"`,{shell:true,stdio:'ignore'}).on('error',()=>0)};
+// 주소창 없는 전용 창으로 열기 (크롬 → 엣지 → 기본 브라우저 순서)
+const open=async()=>{if(process.env.NO_OPEN)return;const e=process.env,list=win?[['Google','Chrome','Application','chrome.exe'],['Microsoft','Edge','Application','msedge.exe']].flatMap(p=>[e.ProgramFiles,e['ProgramFiles(x86)'],e.LOCALAPPDATA].filter(Boolean).map(r=>path.join(r,...p))):process.platform==='darwin'?['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']:[];
+  for(const f of list)try{await fs.access(f);const p=spawn(f,['--app='+url,'--window-size=1280,900'],{detached:true,stdio:'ignore'});if(await new Promise(ok=>{p.once('spawn',()=>ok(true));p.once('error',()=>ok(false))})){p.unref();return}}catch{}
+  spawn(win?`start "" "${url}"`:process.platform==='darwin'?`open "${url}"`:`xdg-open "${url}"`,{shell:true,stdio:'ignore'}).on('error',()=>0)};
 server.on('error',e=>{if(e.code==='EADDRINUSE'){console.log('이미 실행 중이라 브라우저만 엽니다.');open()}else console.error(e.message)});
 server.listen(PORT,'127.0.0.1',()=>{console.log(`\n  캐러셀 색지공방이 켜졌습니다: ${url}\n  이 창을 닫으면 꺼집니다. 만든 것은 ${data} 에 저장됩니다.\n`);open()});
