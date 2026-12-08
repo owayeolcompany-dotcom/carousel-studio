@@ -1,8 +1,8 @@
 name: photos
 on:
-  workflow_dispatch:
   push:
     paths: ['.github/workflows/photos.yml']
+permissions: { contents: write }
 jobs:
   t:
     runs-on: ubuntu-latest
@@ -11,11 +11,6 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: |
-          NO_OPEN=1 node server.mjs & sleep 3; T=$(cat ~/CarouselStudio/session.key); mkdir -p out
-          for q in "Gyeongbokgung Palace" "Seongsan Ilchulbong" "Red panda" "Eiffel Tower night" "cat window" "Bulguksa" "Haeundae Beach" "Santorini" "Golden retriever" "Capybara" "Aurora Iceland"; do
-            curl -sS -XPOST -H "X-Token: $T" -d "{\"q\":\"$q\"}" localhost:4317/api/photos > r.json; echo "== $q"; node -e '
-            const r=JSON.parse(require("fs").readFileSync("r.json"));if(r.error)console.log(r.error);(r.v||[]).slice(0,6).forEach(x=>console.log(" ",x.lic,"|",x.by,"|",x.title.slice(0,70),"|",new URL(x.url).host));require("fs").writeFileSync("u.json",JSON.stringify({url:r.v?.[0]?.url||""}))'
-            curl -sS -XPOST -H "X-Token: $T" -d @u.json localhost:4317/api/photoGet | node -e 'let s="",n=process.argv[1];process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("  get",j.error||j.v.length);if(j.v)require("fs").writeFileSync("out/"+n.replace(/ /g,"_")+".jpg",Buffer.from(j.v,"base64"))})' "$q"
-          done
-      - uses: actions/upload-artifact@v4
-        with: { name: pics, path: out }
+          pip install -q playwright && playwright install --with-deps chromium >/dev/null 2>&1; sudo apt-get install -y fonts-noto-cjk >/dev/null 2>&1; mkdir -p out
+          PATH=$PWD/.ci:$PATH NO_OPEN=1 node server.mjs > out/s.log 2>&1 & sleep 3; python3 .ci/t.py; cp /tmp/pool.txt /tmp/cl.log out/ || true
+          git config user.name ci; git config user.email ci@example.com; git checkout -q -b photo-out; git add -f out; git commit -qm out; git push -qf origin photo-out
