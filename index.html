@@ -47,6 +47,8 @@ main{padding:28px clamp(16px,3vw,40px) 110px;max-width:1280px;width:100%}
 #msg button{background:var(--sun);color:#15162b;border:0}
 @media(max-width:860px){#app{display:block}#nav{flex-direction:row;padding:8px max(10px,2vw);gap:2px;position:sticky;top:0;z-index:5}#nav b,#nav small{display:none}#nav button{flex:1 1 auto;text-align:center;padding:8px 2px;white-space:nowrap}main{padding-top:20px}}
 </style>
+<div id="wrong" hidden style="position:fixed;inset:0;z-index:50;background:#2430c9;color:#fff;padding:8vh 24px;overflow:auto"><div style="max-width:640px;margin:auto;display:grid;gap:18px;font-size:19px"><h1 style="font-size:40px">이 파일을 직접 열면 안 돼요</h1><p>이 창을 닫고, 같은 폴더에 있는 <b style="background:#ffd83d;color:#15162b;padding:2px 8px;border-radius:6px">시작-Windows</b> 파일을 더블클릭하세요. 맥은 시작-Mac이에요.</p><p>시작 파일이 안 보이면 <a style="color:#fff" href="https://github.com/owayeolcompany-dotcom/carousel-studio/archive/refs/heads/main.zip">여기서 다시 받아</a> 압축을 모두 풀어주세요.</p></div></div>
+<script>if(location.protocol==='file:'&&!window.claude)document.getElementById('wrong').hidden=false</script>
 <div id="off" role="alert" hidden style="background:#b3261e;color:#fff;padding:14px 18px;font-weight:700;position:sticky;top:0;z-index:20">프로그램이 꺼졌어요. 시작-Windows(맥은 시작-Mac)를 다시 더블클릭하면 이 화면이 자동으로 이어져요.</div>
 <div id="app">
 <nav id="nav" aria-label="메뉴"><b>캐러셀<br>색지공방</b>

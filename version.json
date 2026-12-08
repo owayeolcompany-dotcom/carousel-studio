@@ -1,11 +1,18 @@
 {
- "version": 4,
+ "version": 5,
  "files": {
-  "index.html": "ee84bbba087e16aafc860aeb05b3fd2390113b1b3763381f902dd418586ff12c",
+  "index.html": "dd640e45a8197eeb3a857237948c02a3dc2d9cecb152862f34bc3eec2d618525",
   "server.mjs": "cc50107bf1dc903728c39775dd2a82ac4b92b1d072592a48a0f863e9cba2f735",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 5,
+   "date": "2026-12-08",
+   "text": [
+    "부품 파일을 잘못 열었을 때 안내 표시"
+   ]
+  },
   {
    "v": 4,
    "date": "2026-12-08",
