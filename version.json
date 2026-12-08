@@ -1,11 +1,19 @@
 {
- "version": 5,
+ "version": 6,
  "files": {
-  "index.html": "dd640e45a8197eeb3a857237948c02a3dc2d9cecb152862f34bc3eec2d618525",
-  "server.mjs": "cc50107bf1dc903728c39775dd2a82ac4b92b1d072592a48a0f863e9cba2f735",
+  "index.html": "72ac592b2637e833525151ae777ca564cd4b438c9a95e6fc04b2b10cbcd95e6d",
+  "server.mjs": "540f8e621b75485ad5226eb616ab2633adea6dbbe9460477ae947e560824f88e",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 6,
+   "date": "2026-12-08",
+   "text": [
+    "윈도우 설치 프로그램 지원",
+    "검은 창 없이 실행"
+   ]
+  },
   {
    "v": 5,
    "date": "2026-12-08",

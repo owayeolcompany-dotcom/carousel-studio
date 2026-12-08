@@ -1,0 +1,59 @@
+{
+ "name": "carousel-studio",
+ "productName": "캐러셀 색지공방",
+ "version": "1.0.0",
+ "description": "인스타그램 웹툰과 릴스 제작",
+ "author": "owayeolcompany",
+ "main": "main.js",
+ "private": true,
+ "devDependencies": {
+  "electron": "^45.6.1",
+  "electron-builder": "^26.18.0"
+ },
+ "dependencies": {
+  "npm": "^10.9.11"
+ },
+ "build": {
+  "appId": "com.owayeol.carouselstudio",
+  "asar": false,
+  "electronLanguages": [
+   "ko",
+   "en-US"
+  ],
+  "files": [
+   "main.js",
+   "icon.png",
+   "studio/**",
+   "node_modules/npm/**",
+   "!node_modules/npm/{docs,man}/**"
+  ],
+  "directories": {
+   "output": "out"
+  },
+  "win": {
+   "target": [
+    {
+     "target": "nsis",
+     "arch": [
+      "x64"
+     ]
+    }
+   ],
+   "icon": "build/icon.png",
+   "executableName": "CarouselStudio"
+  },
+  "nsis": {
+   "oneClick": true,
+   "perMachine": false,
+   "createDesktopShortcut": "always",
+   "createStartMenuShortcut": true,
+   "shortcutName": "캐러셀 색지공방",
+   "artifactName": "CarouselStudio-Setup.exe",
+   "installerLanguages": [
+    "ko_KR"
+   ],
+   "runAfterFinish": true,
+   "deleteAppDataOnUninstall": false
+  }
+ }
+}
