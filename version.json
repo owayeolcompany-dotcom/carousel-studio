@@ -1,11 +1,19 @@
 {
- "version": 3,
+ "version": 4,
  "files": {
-  "index.html": "c70ec0b01da62c61ead16793747f9582729d6b10c61c82e1461587dce704f20a",
-  "server.mjs": "d03b2bdca1dc0ca79aa9c693867f9443a72ea17b4341cca225961c7add71dfba",
+  "index.html": "ee84bbba087e16aafc860aeb05b3fd2390113b1b3763381f902dd418586ff12c",
+  "server.mjs": "cc50107bf1dc903728c39775dd2a82ac4b92b1d072592a48a0f863e9cba2f735",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 4,
+   "date": "2026-12-08",
+   "text": [
+    "주 대리 앱 아이콘 추가",
+    "바탕화면 아이콘 만들기 버튼 추가"
+   ]
+  },
   {
    "v": 3,
    "date": "2026-12-08",
