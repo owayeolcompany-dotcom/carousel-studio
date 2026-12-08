@@ -9,7 +9,7 @@ const logf=path.join(data,'log.txt'),log=m=>{const t=new Date().toLocaleString('
 const env={...process.env};for(const k of['ANTHROPIC_API_KEY','ANTHROPIC_AUTH_TOKEN','OPENAI_API_KEY','CODEX_API_KEY','CODEX_HOME','ELECTRON_RUN_AS_NODE'])delete env[k];
 const pk=Object.keys(env).find(k=>k.toUpperCase()==='PATH')||'PATH';env[pk]=[env[pk],path.join(tools,'node_modules','.bin'),...(process.env.CS_BIN?[process.env.CS_BIN]:[]),...(win?[]:['/opt/homebrew/bin','/usr/local/bin',path.join(home,'.local/bin')])].join(path.delimiter);
 const dbf=path.join(data,'db.json');let db;try{db=JSON.parse(await fs.readFile(dbf,'utf8'))}catch(e){if(e.code!=='ENOENT'){console.error('보관함 파일(db.json)을 읽지 못해 멈췄습니다. 파일을 지우지 말고 확인해 주세요:',dbf);process.exit(1)}db={trends:JSON.parse(await fs.readFile(path.join(here,'seed.json'),'utf8')),carousels:{},accounts:{}}}
-for(const c of['trends','carousels','accounts','refs'])db[c]??={};
+for(const c of['trends','carousels','accounts','refs','pics'])db[c]??={};
 db.trends={...JSON.parse(await fs.readFile(path.join(here,'seed.json'),'utf8')),...db.trends};
 let saving=Promise.resolve();const save=()=>saving=saving.catch(()=>0).then(async()=>{await fs.writeFile(dbf+'.tmp',JSON.stringify(db));await fs.rename(dbf+'.tmp',dbf)});
 const run=(cmd,{cwd=empty,input,timeout=60000,show=false,res}={})=>new Promise(ok=>{let out='',err='',done=false,p;const own=show&&win&&process.env.CS_APP;try{p=spawn(own?`start "Login" /wait cmd /c ${cmd}`:cmd,{shell:true,cwd,env,windowsHide:!show,detached:!win&&!show,stdio:own?'ignore':show?'inherit':'pipe'})}catch(e){log('실행 실패: '+cmd+' '+e.message);ok({code:127,stdout:'',stderr:e.message,signal:null,truncated:false});return}
@@ -75,7 +75,7 @@ const ops={
   async rm({path:p}){p=safe(p);if(path.dirname(p)!==data||[dbf,igf,qf,tf].includes(p))throw Error('EPERM');await fs.rm(p,{force:true})},
   async readdir({path:p}){const d=safe(p,true),l=await Promise.all((await fs.readdir(d,{withFileTypes:true})).map(async e=>({name:e.name,isFile:e.isFile(),isDirectory:e.isDirectory(),t:(await fs.stat(path.join(d,e.name))).mtimeMs})));return l.sort((a,b)=>a.t-b.t)},
   dbAll:()=>db,
-  async dbSet({c,id,doc}){if(!['trends','carousels','accounts','refs'].includes(c)||!/^[\w-]{1,64}$/.test(id))throw Error('EINVAL');doc?db[c][id]=doc:delete db[c][id];await save()},
+  async dbSet({c,id,doc}){if(!['trends','carousels','accounts','refs','pics'].includes(c)||!/^[\w-]{1,64}$/.test(id))throw Error('EINVAL');doc?db[c][id]=doc:delete db[c][id];await save()},
   async upload({b64}){const id=crypto.randomBytes(16).toString('hex');await fs.writeFile(path.join(imgs,id),Buffer.from(b64,'base64'));return{id,url:'/_blob/'+id}}
 };
 // 기존 화면이 쓰는 기능을 이 서버로 연결

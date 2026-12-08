@@ -1,11 +1,18 @@
 {
- "version": 7,
+ "version": 8,
  "files": {
-  "index.html": "bf8fc96b1648db802a67ec2b75cd541d0044e824afd38f12c3da0b4fca87af0f",
-  "server.mjs": "a647bf290c357c126393eed48efb167ccc025336d364e74f28a835906a66da20",
+  "index.html": "0d46c50c88309dd7aa68d4d5d102106d9283fbddd3639fe9e5aeb1e95cc57924",
+  "server.mjs": "cc546c782ffeabad2a22efbabde5707d3c99209fc49c621e6e1f63257dd2a7e3",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 8,
+   "date": "2026-12-08",
+   "text": [
+    "사진함 추가: 허락받은 사진을 이름별로 넣어두면 게시물에 자동으로 배치"
+   ]
+  },
   {
    "v": 7,
    "date": "2026-12-08",
