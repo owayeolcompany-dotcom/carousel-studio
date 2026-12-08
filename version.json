@@ -1,11 +1,20 @@
 {
- "version": 6,
+ "version": 7,
  "files": {
-  "index.html": "72ac592b2637e833525151ae777ca564cd4b438c9a95e6fc04b2b10cbcd95e6d",
-  "server.mjs": "540f8e621b75485ad5226eb616ab2633adea6dbbe9460477ae947e560824f88e",
+  "index.html": "bf8fc96b1648db802a67ec2b75cd541d0044e824afd38f12c3da0b4fca87af0f",
+  "server.mjs": "a647bf290c357c126393eed48efb167ccc025336d364e74f28a835906a66da20",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 7,
+   "date": "2026-12-08",
+   "text": [
+    "구글 뉴스로 화제 기사를 몇 초 안에 표시",
+    "글쓰기 속도 개선",
+    "윈도우 설치 프로그램"
+   ]
+  },
   {
    "v": 6,
    "date": "2026-12-08",

@@ -1,7 +1,7 @@
 {
  "name": "carousel-studio",
  "productName": "캐러셀 색지공방",
- "version": "1.0.0",
+ "version": "1.0.1",
  "description": "인스타그램 웹툰과 릴스 제작",
  "author": "owayeolcompany",
  "main": "main.js",

@@ -11,8 +11,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - name: Build installer
         shell: bash
@@ -29,11 +29,12 @@ jobs:
           $lnk = Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Filter *.lnk; $lnk | ForEach-Object { Write-Host "shortcut: $($_.Name)" }
           if (-not $lnk) { throw 'no desktop shortcut' }
           Start-Process $exe.FullName
-          $ok = $false; foreach ($i in 1..60) { Start-Sleep 1; try { if ((Invoke-WebRequest http://localhost:4317/ping -TimeoutSec 2).StatusCode -eq 200) { $ok = $true; break } } catch {} }
-          if (-not $ok) { Get-Content "$HOME\CarouselStudio\log.txt" -ErrorAction SilentlyContinue; throw 'app did not start' }
-          $html = (Invoke-WebRequest http://localhost:4317/).Content; $t = [regex]::Match($html, "T='([0-9a-f]{48})'").Groups[1].Value
-          function Api($op, $body) { $r = Invoke-RestMethod "http://localhost:4317/api/$op" -Method Post -Headers @{ 'X-Token' = $t } -ContentType 'application/json' -Body ($body | ConvertTo-Json) -TimeoutSec 600; if ($r.error) { throw $r.error }; $r.v }
+          $ok = $false; foreach ($i in 1..60) { Start-Sleep 1; try { if ((Invoke-WebRequest http://127.0.0.1:4317/ping -TimeoutSec 5).StatusCode -eq 200) { $ok = $true; break } } catch {} }
+          if (-not $ok) { Get-Process CarouselStudio -ErrorAction SilentlyContinue | Format-Table Id,StartTime,MainWindowTitle; Get-Content "$HOME\CarouselStudio\log.txt","$HOME\CarouselStudio\app.log" -ErrorAction SilentlyContinue; Get-ChildItem "$HOME\CarouselStudio" -Recurse -Depth 1; throw 'app did not start' }
+          $html = (Invoke-WebRequest http://127.0.0.1:4317/).Content; $t = [regex]::Match($html, "T='([0-9a-f]{48})'").Groups[1].Value
+          function Api($op, $body) { $r = Invoke-RestMethod "http://127.0.0.1:4317/api/$op" -Method Post -Headers @{ 'X-Token' = $t } -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json))) -TimeoutSec 600; if ($r.error) { throw $r.error }; $r.v }
           Api 'verCheck' @{} | ConvertTo-Json -Depth 5
+          foreach ($n in '베스티', '아이브', '임영웅', '') { $s = Get-Date; $l = Api 'news' @{ q = $n; star = $true }; Write-Host "== news [$n] $(((Get-Date)-$s).TotalSeconds)s $($l.Count)"; $l | Select-Object -First 5 | ForEach-Object { Write-Host "  $($_.n) $($_.title) | $($_.source) | $($_.at)" } }
           foreach ($c in 'npm install @openai/codex@latest', 'codex login status', 'npm install @anthropic-ai/claude-code@latest', 'claude auth status') { Write-Host "== $c"; Api 'exec' @{ cmd = $c; timeout = 600000 } | ConvertTo-Json }
           Write-Host '== bundled node and npm without Node.js'
           $env:CS_EXE = $exe.FullName; $env:CS_NPM = Join-Path $exe.DirectoryName 'resources\app\node_modules\npm\bin\npm-cli.js'
