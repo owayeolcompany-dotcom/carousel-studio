@@ -2,16 +2,16 @@ name: photos
 on:
   push:
     paths: ['.github/workflows/photos.yml']
+permissions: { contents: write }
 jobs:
   t:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
       - run: |
-          cat > a.mjs <<'X'
-          const UA={'User-Agent':'CarouselStudio/1.0 (https://github.com/owayeolcompany-dotcom/carousel-studio)'};
-          for(const w of ['couple silhouette','family dinner','student studying','woman walking','office worker'])for(const e of [{size:'large'},{source:'rawpixel,stocksnap',category:'photograph'},{source:'rawpixel,stocksnap',size:'large'},{source:'stocksnap'},{source:'rawpixel'}]){
-            const r=await fetch('https://api.openverse.org/v1/images/?'+new URLSearchParams({q:w,license:'cc0,pdm,by',page_size:'20',...e}),{headers:UA});const t=await r.text();let j={};try{j=JSON.parse(t)}catch{}
-            console.log('O',r.status,w,JSON.stringify(e),j.result_count,j.results?'':t.slice(0,120),[...r.headers].filter(x=>/ratelimit/i.test(x[0])).map(x=>x.join('=')).join(' '),(j.results||[]).slice(0,4).map(x=>x.title+'['+(x.tags||[]).slice(0,6).map(t=>t.name)+']'+x.width).join(' / ').slice(0,260));await new Promise(r=>setTimeout(r,4000))}
-          X
-          node a.mjs
+          pip install -q playwright; mkdir -p out
+          PATH=$PWD/.ci:$PATH NO_OPEN=1 node server.mjs > out/s.log 2>&1 & sleep 3; timeout 200 python3 .ci/t.py; T=$(cat ~/CarouselStudio/session.key); for q in "office worker" "student studying" "couple silhouette" "woman walking" "Gyeongbokgung Palace"; do curl -m 60 -sS -XPOST -H "X-Token: $T" -d "{\"q\":\"$q\"}" localhost:4317/api/photos > r.json; echo "== $q"; node -e 'const r=JSON.parse(require("fs").readFileSync("r.json"));console.log("N",r.error||r.v.length,(r.v||[]).slice(0,7).map(x=>x.lic+"|"+x.title.slice(0,50)).join(" / "))'; done; cp /tmp/pool.txt /tmp/cl.log out/ || true
+          git config user.name ci; git config user.email ci@example.com; git checkout -q -b photo-out; git add -f out; git commit -qm out; git push -qf origin photo-out
