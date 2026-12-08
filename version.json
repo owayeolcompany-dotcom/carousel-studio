@@ -1,11 +1,20 @@
 {
- "version": 8,
+ "version": 9,
  "files": {
-  "index.html": "0d46c50c88309dd7aa68d4d5d102106d9283fbddd3639fe9e5aeb1e95cc57924",
+  "index.html": "98d28e58d3f751abc45da71dcbe2298b92f377048908bdced65fe03d2bbe040b",
   "server.mjs": "cc546c782ffeabad2a22efbabde5707d3c99209fc49c621e6e1f63257dd2a7e3",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 9,
+   "date": "2026-12-08",
+   "text": [
+    "이슈 뉴스 스타일 추가: 핵심 숫자를 화면 가득 크게",
+    "연예인 소식은 주전자와 무대 그림 없이 이슈 뉴스로 제작",
+    "검색 추천이 엉뚱한 분야로 새지 않게 수정"
+   ]
+  },
   {
    "v": 8,
    "date": "2026-12-08",
