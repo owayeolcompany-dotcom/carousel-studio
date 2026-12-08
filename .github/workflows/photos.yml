@@ -1,22 +1,21 @@
 name: photos
 on:
+  workflow_dispatch:
   push:
     paths: ['.github/workflows/photos.yml']
 jobs:
   t:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
       - run: |
-          cat > a.mjs <<'X'
-          const UA={'User-Agent':'CarouselStudio/1.0 (https://github.com/owayeolcompany-dotcom/carousel-studio)'};
-          const g=async u=>{const r=await fetch(u,{headers:UA});const t=await r.text();try{return [r.status,JSON.parse(t)]}catch{return [r.status,t.slice(0,200)]}};
-          const cnt=a=>JSON.stringify(a.reduce((o,x)=>(o[x]=(o[x]||0)+1,o),{}));
-          for(const w of ['Seongsan Ilchulbong','Red panda','Eiffel Tower night']){
-            for(const s of [w+' filetype:bitmap filemime:image/jpeg',w+' filetype:bitmap',w+' filetype:bitmap haswbstatement:P275=Q6938433|P275=Q20007257|P275=Q18199165|P275=Q14947546|P275=Q19125117']){
-              const [c,j]=await g('https://commons.wikimedia.org/w/api.php?'+new URLSearchParams({action:'query',format:'json',generator:'search',gsrsearch:s,gsrnamespace:'6',gsrlimit:'50',prop:'imageinfo',iiprop:'url|size|extmetadata',iiurlwidth:'1280'}));
-              const p=Object.values(j.query?.pages||{});console.log('C',c,s,p.length,j.error?.info||'',cnt(p.map(x=>x.imageinfo?.[0]?.extmetadata?.LicenseShortName?.value)));
-              console.log('   ',p.slice(0,2).map(x=>x.title+' # '+(x.imageinfo?.[0]?.extmetadata?.Categories?.value||'').slice(0,150)+' # '+x.imageinfo?.[0]?.thumburl))}
-            for(const e of [{category:'photograph',size:'large'},{size:'large'},{}]){const [c,j]=await g('https://api.openverse.org/v1/images/?'+new URLSearchParams({q:w,license:'cc0,pdm,by',page_size:'20',...e}));const r=j.results||[];console.log('O',c,w,JSON.stringify(e),r.length,typeof j==='string'?j:j.detail||'',cnt(r.map(x=>new URL(x.url).host)),cnt(r.map(x=>x.license)))}
-          }
-          X
-          node a.mjs
+          NO_OPEN=1 node server.mjs & sleep 3; T=$(cat ~/CarouselStudio/session.key); mkdir -p out
+          for q in "Gyeongbokgung Palace" "Seongsan Ilchulbong" "Red panda" "Eiffel Tower night" "cat window" "Bulguksa" "Haeundae Beach" "Santorini" "Golden retriever" "Capybara" "Aurora Iceland"; do
+            curl -sS -XPOST -H "X-Token: $T" -d "{\"q\":\"$q\"}" localhost:4317/api/photos > r.json; echo "== $q"; node -e '
+            const r=JSON.parse(require("fs").readFileSync("r.json"));if(r.error)console.log(r.error);(r.v||[]).slice(0,6).forEach(x=>console.log(" ",x.lic,"|",x.by,"|",x.title.slice(0,70),"|",new URL(x.url).host));require("fs").writeFileSync("u.json",JSON.stringify({url:r.v?.[0]?.url||""}))'
+            curl -sS -XPOST -H "X-Token: $T" -d @u.json localhost:4317/api/photoGet | node -e 'let s="",n=process.argv[1];process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);console.log("  get",j.error||j.v.length);if(j.v)require("fs").writeFileSync("out/"+n.replace(/ /g,"_")+".jpg",Buffer.from(j.v,"base64"))})' "$q"
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: pics, path: out }
