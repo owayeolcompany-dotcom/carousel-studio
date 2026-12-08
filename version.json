@@ -1,0 +1,8 @@
+{
+ "version": 1,
+ "files": {
+  "index.html": "43c6724dace84075910d2e3f28d27e040b073add0ad84782a56b493fdcb9fdbd",
+  "server.mjs": "606a55172765ed192e243f43b67066d9894c7ebbdaf27757f7802b4ac5de9b6f",
+  "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
+ }
+}
