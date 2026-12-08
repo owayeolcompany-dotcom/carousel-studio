@@ -1,11 +1,21 @@
 {
- "version": 9,
+ "version": 10,
  "files": {
-  "index.html": "98d28e58d3f751abc45da71dcbe2298b92f377048908bdced65fe03d2bbe040b",
-  "server.mjs": "cc546c782ffeabad2a22efbabde5707d3c99209fc49c621e6e1f63257dd2a7e3",
+  "index.html": "f0dbfce0bf537aea33fc56c7307674f9895a135c75b4cb3a71c2f3a537e2b190",
+  "server.mjs": "63b9a91709bc437f2e4823fda88f226017341a73d4ec01aba3ffdbbb2edb7e9e",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 10,
+   "date": "2026-12-08",
+   "text": [
+    "인물, 배경, 명소, 풍경, 동물 실사 사진을 자동으로 넣기",
+    "첫 화면 기본을 사진 카드로 변경",
+    "웹툰 캐릭터 14종 추가: 직장인, 부장님, 학생, 가족, 강아지, 고양이 등",
+    "명소·풍경·동물 소재 찾기 추가"
+   ]
+  },
   {
    "v": 9,
    "date": "2026-12-08",
