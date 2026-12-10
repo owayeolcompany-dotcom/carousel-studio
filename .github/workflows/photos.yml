@@ -2,6 +2,7 @@ name: photos
 on:
   push:
     branches: [speed]
+permissions: { contents: write }
 jobs:
   t:
     runs-on: ubuntu-latest
