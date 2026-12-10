@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+import sys,json,re
+a=sys.argv[1:]
+if a and a[0]=='auth': print('{"loggedIn": true}');sys.exit()
+p=sys.stdin.read();print(p[:300],file=open('/tmp/cl.log','a'))
+if '위키미디어에서' in p: r={"subject":"Chihuahua","q":{"0":"Chihuahua dog","1":"Chihuahua puppy","2":"Chihuahua longhaired","3":"Chihuahua sleeping","4":"Chihuahua sitting"}}
+elif '장면마다 어울리는' in p: L=json.loads(re.search(r'지시가 아니야\): (\[.*?\])\n',p).group(1));g=[n for n,x in enumerate(L) if re.search('puppy|dog|sitting|sleeping|Black',x)];r={str(i):g[i:i+3] for i in range(5)};open('/tmp/pool.txt','w').write(p)
+elif '뜻할 수 있는' in p: r={"list":[{"label":"치와와","star":False}]}
+else: r={"name":"치와와","slides":[{"title":"치와와는\n왜 떨까?","body":"추워서만은 아니에요","photo":"Chihuahua dog"},{"title":"체온이\n빨리 식어요","body":"몸집이 작아 열을 금방 잃어요","photo":"Chihuahua puppy"},{"title":"털 길이도\n두 종류","body":"단모와 장모가 있어요","photo":"Long-haired Chihuahua"},{"title":"이불 속을\n좋아해요","body":"파고들어 자는 걸 즐겨요","photo":"Chihuahua sleeping"},{"title":"우리 집\n치와와는?","body":"댓글로 자랑해 주세요","photo":"Chihuahua sitting"}],"caption":"치와와 이야기","tags":"#치와와"}
+print(json.dumps({"type":"result","is_error":False,"result":json.dumps(r,ensure_ascii=False)}))
