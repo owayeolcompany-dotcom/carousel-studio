@@ -1,0 +1,17 @@
+name: photos
+on:
+  push:
+    branches: [vis]
+permissions: { contents: write }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: |
+          pip install -q playwright; mkdir -p out
+          PATH=$PWD/.ci:$PATH NO_OPEN=1 node server.mjs > out/s.log 2>&1 & sleep 3; timeout 200 python3 .ci/t.py
+          git config user.name ci; git config user.email ci@example.com; git checkout -q -b vis-out; git add -f out; git commit -qm out; git push -qf origin vis-out
