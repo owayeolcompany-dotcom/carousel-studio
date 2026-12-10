@@ -1,11 +1,20 @@
 {
- "version": 11,
+ "version": 12,
  "files": {
-  "index.html": "3d7ffcc6523a251306a09bfd3cab444433f7ece919cfe9e2740e610ddeb321ee",
+  "index.html": "d8d4e0aeee425acac0b7e1caddafe3fcb2470335cec0664994e5c54d8a85d0e7",
   "server.mjs": "846eb880b4f374ec1beaa396a7a021421b3a2a1afd1aaa6773846f80dded6ed7",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 12,
+   "date": "2026-12-08",
+   "text": [
+    "Claude가 사진 후보를 직접 보고 장면마다 맞는 사진만 고름",
+    "맞는 사진이 없으면 다시 찾고, 그래도 없으면 글을 사진에 맞게 고침",
+    "사진이 빠진 장이 있으면 인스타 자동 업로드를 막음"
+   ]
+  },
   {
    "v": 11,
    "date": "2026-12-08",
