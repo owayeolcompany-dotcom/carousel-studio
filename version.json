@@ -1,11 +1,19 @@
 {
- "version": 10,
+ "version": 11,
  "files": {
-  "index.html": "f0dbfce0bf537aea33fc56c7307674f9895a135c75b4cb3a71c2f3a537e2b190",
-  "server.mjs": "63b9a91709bc437f2e4823fda88f226017341a73d4ec01aba3ffdbbb2edb7e9e",
+  "index.html": "3d7ffcc6523a251306a09bfd3cab444433f7ece919cfe9e2740e610ddeb321ee",
+  "server.mjs": "846eb880b4f374ec1beaa396a7a021421b3a2a1afd1aaa6773846f80dded6ed7",
   "seed.json": "9edabc78db783bd5bf4a3659c5f9cf64aba0487f9a7559e1c334cf343511b538"
  },
  "notes": [
+  {
+   "v": 11,
+   "date": "2026-12-08",
+   "text": [
+    "사진 넣는 속도 개선: 사진을 고르려고 AI를 두 번 더 부르던 과정을 없앰",
+    "채팅 옆 화면에서 웹 검색 연결 요청 없앰"
+   ]
+  },
   {
    "v": 10,
    "date": "2026-12-08",
