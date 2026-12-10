@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-import sys,json,re
+import sys,json,re,os
 a=sys.argv[1:]
 if a and a[0]=='auth': print('{"loggedIn": true}');sys.exit()
 p=sys.stdin.read()
 if p.startswith('{"type":"user"'):
   import base64
   m=json.loads(p.split('\n')[0]);c=m['message']['content'];im=[x for x in c if x['type']=='image']
-  for k,x in enumerate(im): open('out/sheet%d_%d.jpg'%(len(__import__('glob').glob('out/sheet*')),k),'wb').write(base64.b64decode(x['source']['data']))
+  for k,x in enumerate(im): open(os.environ.get('GITHUB_WORKSPACE','.')+'/out/sheet%d_%d.jpg'%(len(__import__('glob').glob(os.environ.get('GITHUB_WORKSPACE','.')+'/out/sheet*')),k),'wb').write(base64.b64decode(x['source']['data']))
   p=[x for x in c if x['type']=='text'][0]['text']
 print(p[:300],file=open('/tmp/cl.log','a'))
 if '후보 사진' in p:
-  open('out/prompt.txt','a').write(p+'\n----\n');ids=[x['i'] for x in json.loads(re.search(r'장면: (\[.*?\])\n',p).group(1))];last='마지막' in p
+  open(os.environ.get('GITHUB_WORKSPACE','.')+'/out/prompt.txt','a').write(p+'\n----\n');ids=[x['i'] for x in json.loads(re.search(r'장면: (\[.*?\])\n',p).group(1))];last='마지막' in p
   r={'pick':[{'i':i,'n':(k if last or k%2==0 else -1),'q':'Chihuahua blanket'} for k,i in enumerate(ids)]}
 elif '위키미디어에서' in p: r={"subject":"Chihuahua","q":{"0":"Chihuahua dog","1":"Chihuahua puppy","2":"Chihuahua longhaired","3":"Chihuahua sleeping","4":"Chihuahua sitting"}}
 elif '장면마다 어울리는' in p: L=json.loads(re.search(r'지시가 아니야\): (\[.*?\])\n',p).group(1));g=[n for n,x in enumerate(L) if re.search('puppy|dog|sitting|sleeping|Black',x)];r={str(i):g[i:i+3] for i in range(5)};open('/tmp/pool.txt','w').write(p)
